@@ -561,6 +561,15 @@ html {
   z-index: 31;
 }
 
+/* Il ritaglio scorre con la sezione rossa, senza spostare le figure fisse al suo interno. */
+.taglio-sezione {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
 .massa {
   position: absolute;
   z-index: 5; /* dietro al contenuto, e sotto al pannello rosso */
@@ -1295,16 +1304,14 @@ body::after {
    massa. Il primo scopre le lastre dall'alto mentre il rosso sale, il
    secondo le ricopre dal basso mentre il rosso se ne va. */
 .taglio-alto,
-.taglio-basso,
-.taglio-fissato {
+.taglio-basso {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
 }
 /* prima che il rosso arrivi, niente lastre bianche */
-.taglio-alto,
-.taglio-fissato {
+.taglio-alto {
   clip-path: inset(100% 0 0 0);
 }
 @supports (animation-timeline: view()) {
@@ -4985,18 +4992,15 @@ html.sycomo-modal-aperto {
 }
 
 @media (pointer: coarse) {
-  /* Il contenitore segue il bordo inferiore visibile del telefono; la
-     dimensione delle figure resta fissa quando la barra del browser cambia. */
-  .hero-art,
-  .taglio-alto,
-  .taglio-basso,
-  .taglio-fissato {
-    inset: 0 0 auto;
-    height: 100dvh;
+  /* Chrome non aggiorna sempre dvh durante il gesto: fissiamo il bordo
+     inferiore, non l'altezza di un contenitore ancorato in alto. */
+  .hero-art {
+    --massa-w: 20rem;
+    inset: auto 0 0;
+    height: var(--massa-w);
   }
 
   .massa {
-    width: 20rem;
     bottom: -8rem;
   }
 }

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { MassaVetro } from "./HeroArt";
 
 export type VoceFaq = {
@@ -85,45 +84,6 @@ export default function Domande({
   titolo = "Quello che ci chiedono",
   domande = FAQ_HARDWARE,
 }: Props) {
-  const faqRef = useRef<HTMLElement>(null);
-  const taglioRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let frame = 0;
-
-    const aggiornaRitaglio = () => {
-      frame = 0;
-      const sezione = faqRef.current;
-      const taglio = taglioRef.current;
-      if (!sezione || !taglio) return;
-
-      const bounds = sezione.getBoundingClientRect();
-      const altezza = window.innerHeight;
-      if (bounds.bottom <= 0 || bounds.top >= altezza) {
-        taglio.style.clipPath = "inset(100% 0 0 0)";
-        return;
-      }
-
-      const sopra = Math.max(0, bounds.top);
-      const sotto = Math.max(0, altezza - bounds.bottom);
-      taglio.style.clipPath = `inset(${Math.round(sopra)}px 0px ${Math.round(sotto)}px 0px)`;
-    };
-
-    const programmaRitaglio = () => {
-      if (!frame) frame = requestAnimationFrame(aggiornaRitaglio);
-    };
-
-    window.addEventListener("scroll", programmaRitaglio, { passive: true });
-    window.addEventListener("resize", programmaRitaglio);
-    aggiornaRitaglio();
-
-    return () => {
-      window.removeEventListener("scroll", programmaRitaglio);
-      window.removeEventListener("resize", programmaRitaglio);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
-
   const scatta = (e: React.MouseEvent<HTMLElement>) => {
     const riga = e.currentTarget.closest("details");
     const corpo = riga?.querySelector<HTMLElement>(".faq-corpo");
@@ -168,11 +128,9 @@ export default function Domande({
   };
 
   return (
-    <section ref={faqRef} className="faq relative overflow-hidden" aria-labelledby="faq-t" data-aggancio>
+    <section className="faq relative overflow-hidden" aria-labelledby="faq-t" data-aggancio>
       <div className="faq-blend">
-        <div ref={taglioRef} className="taglio-fissato hero-art" aria-hidden="true">
-          <MassaVetro bianca />
-        </div>
+        <MassaVetro bianca />
 
         <div className="faq-contenuto">
           <h2 id="faq-t" className="faq-titolo">

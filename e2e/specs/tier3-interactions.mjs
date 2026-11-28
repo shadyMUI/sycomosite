@@ -7,6 +7,7 @@
  * - T3-04: Reduced motion mode across all features
  * - T3-05: Complete full-page mobile user flow
  * - T3-06: Glass silhouettes across section boundaries
+ * - T3-07: Mobile glass stays pinned during toolbar resizing
  */
 
 export const tier3Tests = [
@@ -337,6 +338,45 @@ export const tier3Tests = [
         }, selector);
       }
       return { passed: true, details: "All five silhouettes match on entry to services, FAQ and back" };
+    },
+  },
+
+  {
+    id: "T3-07",
+    tier: 3,
+    feature: "Cross",
+    name: "Mobile glass stays at the bottom while toolbar height updates are deferred",
+    async run(driver, { baseUrl }) {
+      const phone = { width: 390, isMobile: true };
+      await driver.setViewport({ ...phone, height: 780 });
+      await driver.session.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+      await driver.setReducedMotion(true);
+      await driver.goto(baseUrl);
+      await driver.scrollTo({ top: 420 });
+
+      const overhang = await driver.evaluate(() => {
+        const frames = document.querySelectorAll(".hero-art");
+        if (!matchMedia("(pointer: coarse)").matches || frames.length !== 3) throw new Error("Missing mobile glass layers");
+        // Desktop emulation has no retracting toolbar: hold the measured heights
+        // still as Chrome can do during a swipe, while the viewport edge moves.
+        for (const frame of frames) frame.style.height = `${frame.offsetHeight}px`;
+        return document.querySelector(".hero-art--red .massa").getBoundingClientRect().bottom - visualViewport.height;
+      });
+
+      for (const height of [812, 844, 780]) {
+        await driver.setViewport({ ...phone, height });
+        await driver.evaluate((overhang) => {
+          const bottom = visualViewport.height;
+          for (const frame of document.querySelectorAll(".hero-art")) {
+            const gap = bottom - frame.getBoundingClientRect().bottom;
+            const massBottom = frame.querySelector(".massa").getBoundingClientRect().bottom;
+            if (Math.abs(gap) > 1 || Math.abs(massBottom - bottom - overhang) > 1) {
+              throw new Error(`Glass shifted at viewport ${bottom}px: frame gap ${gap}px, mass bottom ${massBottom}px`);
+            }
+          }
+        }, overhang);
+      }
+      return { passed: true, details: "All glass layers stayed flush as the viewport grew and shrank" };
     },
   },
 ];

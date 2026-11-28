@@ -105,8 +105,9 @@ export default function CheComputer({
   const [entrataPath, setEntrataPath] = useState<string | null>(null);
   const entrataCompletata = entrataPath === pathname;
   let indiceParolaTesto = 0;
-  const testoParole = (testo: string, forte = false) =>
-    testo.split(/(\s+)/).map((pezzo) => {
+  const testoParole = (testo: string, forte = false, conBarra = false) => {
+    const primaParola = indiceParolaTesto;
+    return testo.split(/(\s+)/).map((pezzo) => {
       if (!pezzo || /^\s+$/.test(pezzo)) return pezzo;
       const indice = indiceParolaTesto++;
       return (
@@ -115,10 +116,12 @@ export default function CheComputer({
           className="uso-parola-testo"
           style={{ "--ritardo-testo": `${ritardoInizioTesto + indice * 40}ms` } as React.CSSProperties}
         >
+          {conBarra && indice === primaParola && <span className="uso-barra">/</span>}
           {forte ? <strong>{pezzo}</strong> : pezzo}
         </span>
       );
     });
+  };
   const [isPastHero, setIsPastHero] = useState(false);
 
   useEffect(() => {
@@ -205,8 +208,7 @@ export default function CheComputer({
         <p className="uso-testo uso-testo--parole pl-3 sm:pl-6 lg:pl-10">
           {casi.map((c, i) => (
             <span key={c} className="uso-testo-caso">
-              {testoParole(c, true)}
-              {i < casi.length - 1 && <span className="uso-barra">/</span>}
+              {testoParole(c, true, i > 0)}
             </span>
           ))}
           {testoParole(chiusura)}

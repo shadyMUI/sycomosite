@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { MassaVetro } from "./HeroArt";
 
 export type VoceMestiere = {
@@ -118,44 +118,6 @@ export default function DueMestieri({
   const gruppo = useId();
   const secondoAttivo = attivo === mestieri[1].id;
   const alternaServizi = mestieri.length > 2;
-  const taglioRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    let rafId: number | null = null;
-    const updateClip = () => {
-      rafId = null;
-      const rosso = document.querySelector(".rosso");
-      if (rosso && taglioRef.current) {
-        const r = rosso.getBoundingClientRect();
-        const winH = window.innerHeight;
-        if (r.bottom > 0 && r.top < winH) {
-          const top = Math.max(0, r.top);
-          const bottom = Math.max(0, winH - r.bottom);
-          taglioRef.current.style.clipPath = `inset(${Math.round(top)}px 0px ${Math.round(bottom)}px 0px)`;
-        } else {
-          taglioRef.current.style.clipPath = "inset(100% 0 0 0)";
-        }
-      }
-    };
-
-    const onScrollOrResize = () => {
-      if (rafId === null) {
-        rafId = requestAnimationFrame(updateClip);
-      }
-    };
-
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
-    updateClip();
-
-    return () => {
-      window.removeEventListener("scroll", onScrollOrResize);
-      window.removeEventListener("resize", onScrollOrResize);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   return (
     <div
@@ -173,9 +135,7 @@ export default function DueMestieri({
           il fondo trasparente (restando bianco puro), senza MAI toccare lo
           sfondo rosso esterno (che altrimenti causerebbe la tinta ciano/azzurro). */}
       <div className="rosso-blend rosso-blend--servizi">
-        <div ref={taglioRef} className="taglio-fissato hero-art" aria-hidden="true">
-          <MassaVetro bianca />
-        </div>
+        <MassaVetro bianca />
 
         <h2
           className="srv-titolo"

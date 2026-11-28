@@ -24,13 +24,16 @@ const LASTRE_CONFIG: LastraSpec[] = [
 ];
 
 export function MassaVetro({ bianca = false }: { bianca?: boolean }) {
-  return (
-    <div className="massa" aria-hidden="true">
-      {LASTRE_CONFIG.map(({ id, isVetro }) => (
-        <span key={id} className={`ml ${id}${isVetro ? " ml-vetro" : ""}${bianca ? " sml" : ""}`} />
-      ))}
+  const figure = (
+    <div className={bianca ? "hero-art" : "hero-art hero-art--red"} aria-hidden="true">
+      <div className="massa">
+        {LASTRE_CONFIG.map(({ id, isVetro }) => (
+          <span key={id} className={`ml ${id}${isVetro ? " ml-vetro" : ""}${bianca ? " sml" : ""}`} />
+        ))}
+      </div>
     </div>
   );
+  return bianca ? <div className="taglio-sezione">{figure}</div> : figure;
 }
 
 export default function HeroArt() {
@@ -87,9 +90,5 @@ export default function HeroArt() {
     };
   }, []);
 
-  return (
-    <div className="hero-art hero-art--red" aria-hidden="true">
-      <MassaVetro />
-    </div>
-  );
+  return <MassaVetro />;
 }
