@@ -1935,6 +1935,13 @@ body::after {
   opacity: 0.86;
 }
 
+/* Il "5" ha un margine interno più largo del "d": nei prezzi allineati a
+   sinistra "da" sembra arretrato rispetto alla prima cifra. Lo
+   spostamento è in em, quindi resta uguale a ogni dimensione. */
+.duo-servizio:nth-child(even) .duo-servizio__prezzo-da {
+  margin-left: 0.1em;
+}
+
 .duo-servizio__prezzo-valore {
   display: block;
   line-height: 0.9;
