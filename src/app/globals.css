@@ -5299,6 +5299,12 @@ html.sycomo-modal-aperto {
   border: 2px solid var(--red);
   border-radius: 999px;
   background: transparent;
+  /* Vetro anche sul pulsante: quello che gli passa dietro — filetti,
+     forme, figure — si smeriglia come dietro le lastre in primo piano,
+     invece di restare netto attraverso il bordo. Stessa densità delle
+     card dell'album, il vetro più spesso del sito. */
+  -webkit-backdrop-filter: blur(28px) saturate(1.25);
+  backdrop-filter: blur(28px) saturate(1.25);
   color: var(--ink);
   box-shadow: none;
   cursor: pointer;
