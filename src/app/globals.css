@@ -605,12 +605,17 @@ html {
   opacity: calc(0.25 + var(--p) * 0.75);
 }
 
-/* base condivisa delle lastre */
-/* La scena dei servizi è l'unica in cui la sagoma nera del paragrafo deve
-   seguire il vetro: le sue lastre non hanno un'animazione propria, ma
-   prendono lo stesso moto dal contenitore comune. Il ciclo resta quello
-   di prima: 16s di deriva e 13s di respiro, ease-in-out, infinite. */
-.rosso-blend--servizi {
+/* base condivisa delle lastre.
+
+   TUTTE le scene delle figure — apertura, servizi, domande — ricevono il
+   moto dallo stesso contenitore esterno, con la stessa animazione: 16s di
+   deriva e 13s di respiro, ease-in-out, infinite. Le lastre non hanno
+   un'animazione propria, leggono solo le variabili comuni: così il vetro e
+   la sagoma nera del paragrafo dei servizi restano sempre lo stesso
+   fotogramma, e nessuna figura può sfasarsi rispetto alle altre. */
+.hero-art--red,
+.rosso-blend--servizi,
+.faq-blend {
   --fig-x: 0px;
   --fig-y: 0px;
   --fig-s: 1;
@@ -619,10 +624,14 @@ html {
     fig-respiro 13s ease-in-out infinite;
   animation-play-state: paused;
 }
-.figs-on .rosso-blend--servizi {
+.figs-on .hero-art--red,
+.figs-on .rosso-blend--servizi,
+.figs-on .faq-blend {
   animation-play-state: running;
 }
-.figs-on .rosso-blend--servizi:has(.massa--ferma) {
+.figs-on .hero-art--red:has(.massa--ferma),
+.figs-on .rosso-blend--servizi:has(.massa--ferma),
+.figs-on .faq-blend:has(.massa--ferma) {
   animation-play-state: paused;
 }
 
@@ -646,20 +655,11 @@ html {
     /* ombre calde: contatto + alone */
     0 10px 24px -14px color-mix(in srgb, var(--red-deep) 34%, transparent),
     0 34px 80px -32px color-mix(in srgb, var(--red-deep) 40%, transparent);
-  /* Durata unica per tutte le lastre: partono nello stesso istante,
-     restano in fase e l'ammasso non si sfuora mai. */
-  animation:
-    ml-deriva 16s ease-in-out infinite,
-    ml-respiro 13s ease-in-out infinite;
-  animation-play-state: paused;
-}
-/* Si muovono appena il sito è aperto; si fermano solo quando la loro
-   scena è fuori schermo (vedi PausaMassa). */
-.figs-on .ml {
-  animation-play-state: running;
-}
-.figs-on .massa--ferma .ml {
-  animation-play-state: paused;
+  /* Nessuna animazione propria: la deriva e il respiro arrivano dalla
+     scena, tutti insieme, così l'ammasso resta sempre composto. */
+  animation: none;
+  translate: var(--fig-x, 0px) var(--fig-y, 0px);
+  scale: var(--fig-s, 1);
 }
 /* sheen: una sola sorgente di luce per tutta la massa */
 .ml::before {
@@ -736,28 +736,6 @@ html {
 }
 
 /* derive in pixel fissi: la massa respira uguale a ogni taglia di schermo */
-@keyframes ml-deriva {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  33% {
-    translate: 13px -16px;
-  }
-  66% {
-    translate: -10px 11px;
-  }
-}
-@keyframes ml-respiro {
-  0%,
-  100% {
-    scale: 1;
-  }
-  50% {
-    scale: 1.035;
-  }
-}
-
 @keyframes fig-deriva {
   0%,
   100% {
@@ -783,23 +761,14 @@ html {
   }
 }
 
-/* Nella scena dei servizi le lastre leggono il moto condiviso: stessa
-   traslazione, stessa scala, stesso istante del paragrafo. */
-.rosso-blend--servizi .ml {
-  animation: none;
-  translate: var(--fig-x, 0px) var(--fig-y, 0px);
-  scale: var(--fig-s, 1);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .massa {
     translate: 0 0;
     transition: none;
   }
-  .ml {
-    animation: none !important;
-  }
-  .rosso-blend--servizi {
+  .hero-art--red,
+  .rosso-blend--servizi,
+  .faq-blend {
     animation: none !important;
   }
 }

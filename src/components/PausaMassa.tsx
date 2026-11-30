@@ -18,12 +18,19 @@ export default function PausaMassa() {
       gruppo.classList.add("massa--ferma");
     }
 
+    /* Il moto non sta più nelle singole lastre: ogni scena (apertura,
+       servizi, domande) ha la stessa animazione sul proprio contenitore, e
+       le lastre leggono solo le variabili comuni. La sincronizzazione
+       deve quindi guardare quell'elemento, che sta SOPRA il gruppo. */
+    const motore = (gruppo: HTMLElement) =>
+      gruppo.closest<HTMLElement>(".hero-art--red, .rosso-blend--servizi, .faq-blend");
+
     const observer = new IntersectionObserver(
       (voci) => {
         // Una copia che rientra deve mostrare lo stesso fotogramma di quella
         // visibile, non riprendere la scala e la deriva da dove si era fermata.
         const riferimento = gruppi.find((g) => !g.classList.contains("massa--ferma")) ?? gruppi[0];
-        const moto = riferimento.querySelector(".ml")?.getAnimations()[0];
+        const moto = motore(riferimento)?.getAnimations()[0];
         const inizio = moto?.startTime ?? Number(document.timeline.currentTime) - Number(moto?.currentTime ?? 0);
 
         for (const { target, isIntersecting } of voci) {
@@ -31,7 +38,9 @@ export default function PausaMassa() {
           if (!gruppo) continue;
           gruppo.classList.toggle("massa--ferma", !isIntersecting);
           if (isIntersecting) {
-            for (const animazione of gruppo.getAnimations({ subtree: true })) {
+            const scenaDelGruppo = motore(gruppo);
+            if (!scenaDelGruppo) continue;
+            for (const animazione of scenaDelGruppo.getAnimations({ subtree: true })) {
               if (animazione.playState === "running") animazione.startTime = inizio;
             }
           }
