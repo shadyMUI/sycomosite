@@ -652,29 +652,38 @@ export const tier1Tests = [
     id: "F3-T1-05",
     tier: 1,
     feature: "F3",
-    name: "Desktop Dock / Scrubber: Scrubber reflects horizontal progression through cards",
+    name: "Desktop Nav: Previous / Next buttons sit at the two ends of the album",
     async run(driver, { baseUrl }) {
       await driver.setViewport({ width: 1280, height: 800 });
       await driver.goto(baseUrl);
       await driver.sleep(1500);
 
-      const dockInfo = await driver.evaluate(() => {
-        const dock = document.querySelector(".alb-pin-dock, .alb-pin-dock-wrapper, .alb-dock-center, .alb-dock, [data-dock]");
-        if (!dock) return { found: false };
-        const pills = dock.querySelectorAll(".alb-dock-pill, .alb-tasto, [data-pill], button");
+      const navInfo = await driver.evaluate(() => {
+        const stage = document.querySelector(".alb-pin-stage");
+        if (!stage) return { found: false };
+        const prev = stage.querySelector(".alb-pin-cta[aria-label='Scheda precedente']");
+        const next = stage.querySelector(".alb-pin-cta[aria-label='Scheda successiva']");
         return {
           found: true,
-          pillsCount: pills.length,
+          hasPrev: Boolean(prev),
+          hasNext: Boolean(next),
+          prevDisabledAtStart: prev ? prev.disabled : false,
         };
       });
 
-      if (!dockInfo.found) {
-        throw new Error("Desktop dock / scrubber (.alb-dock) not found");
+      if (!navInfo.found) {
+        throw new Error("Desktop album stage (.alb-pin-stage) not found");
+      }
+      if (!navInfo.hasPrev || !navInfo.hasNext) {
+        throw new Error("Desktop album controls must offer both a Previous and a Next button");
+      }
+      if (!navInfo.prevDisabledAtStart) {
+        throw new Error("Previous button must be disabled while the first card is shown");
       }
 
       return {
         passed: true,
-        details: `Desktop dock/scrubber verified with ${dockInfo.pillsCount} navigation affordances`,
+        details: "Prev/Next album buttons present, Previous disabled on the first card",
       };
     },
   },

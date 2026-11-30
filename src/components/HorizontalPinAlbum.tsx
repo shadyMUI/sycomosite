@@ -38,7 +38,6 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
   const trackRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
-  const railFillRef = useRef<HTMLDivElement | null>(null);
 
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
   const watermarkRefs = useRef<(HTMLElement | null)[]>([]);
@@ -187,14 +186,7 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
         stripRef.current.style.transform = `translate3d(-${state.currentX}px, 0, 0)`;
       }
 
-      // 2. Aggiornamento barra di avanzamento (dock rail) direttamente via ref
-      const curP = metrics.maxScrollX > 0 ? state.currentX / metrics.maxScrollX : 0;
-      const safeP = Math.max(0, Math.min(1, curP));
-      if (railFillRef.current) {
-        railFillRef.current.style.transform = `scaleX(${safeP})`;
-      }
-
-      // 3. Parallasse interna calcolata con aritmetica pura (ZERO getBoundingClientRect)
+      // 2. Parallasse interna calcolata con aritmetica pura (ZERO getBoundingClientRect)
       const vCenter = metrics.viewportWidth / 2;
       for (let i = 0; i < total; i++) {
         const cMetric = metrics.cardMetrics[i];
@@ -517,6 +509,14 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
     card.style.setProperty("--sheen-op", "0");
   };
 
+  /* La freccia dei comandi album: lo stesso tratto dei CTA della hero,
+     così i due tasti laterali si muovono come i pulsanti d'apertura. */
+  const frecciaAlbum = () => (
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+    </svg>
+  );
+
   // Determina etichetta del contesto (Digital vs Hardware)
   const isDigital = titolo[0].toLowerCase().includes("progett");
   const eyebrowLabel = isDigital
@@ -787,96 +787,45 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
               );
             })}
           </div>
+
+          {/* Frecce sopra la scheda, al centro in altezza: solo il segno.
+              Il nome resta nell'aria-label, e il pointerdown non deve
+              arrivare al palco, che altrimenti prenderebbe il gesto come
+              l'inizio di un trascinamento. */}
+          <button
+            type="button"
+            className="hero-action alb-pin-cta alb-pin-cta--prev"
+            onClick={handlePrev}
+            onPointerDown={(e) => e.stopPropagation()}
+            disabled={activeIndex === 0}
+            aria-label="Scheda precedente"
+          >
+            <span className="hero-action__arrow hero-action__arrow--enter">
+              {frecciaAlbum()}
+            </span>
+            <span className="hero-action__circle" aria-hidden="true" />
+            <span className="hero-action__arrow hero-action__arrow--exit">
+              {frecciaAlbum()}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="hero-action alb-pin-cta"
+            onClick={handleNext}
+            onPointerDown={(e) => e.stopPropagation()}
+            disabled={activeIndex === total - 1}
+            aria-label="Scheda successiva"
+          >
+            <span className="hero-action__arrow hero-action__arrow--enter">
+              {frecciaAlbum()}
+            </span>
+            <span className="hero-action__circle" aria-hidden="true" />
+            <span className="hero-action__arrow hero-action__arrow--exit">
+              {frecciaAlbum()}
+            </span>
+          </button>
         </div>
-
-        {/* Sleek Liquid-Glass Progress Rail Dock */}
-        <footer className="alb-pin-dock-wrapper">
-          <nav className="alb-pin-dock" aria-label="Controlli carosello progetti">
-            {/* Tasto Precedente */}
-            <button
-              type="button"
-              className="alb-dock-nav-btn alb-dock-nav-btn--prev"
-              onClick={handlePrev}
-              disabled={activeIndex === 0}
-              aria-label="Scheda precedente"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </button>
-
-            {/* Scrubber centrale con barra e indicatori di sezione */}
-            <div className="alb-dock-center">
-              <div className="alb-dock-rail-track" aria-hidden="true">
-                <div ref={railFillRef} className="alb-dock-rail-fill" />
-              </div>
-
-              <div className="alb-dock-segments" role="tablist" aria-label="Selettore progetti">
-                {scatti.map((s, idx) => {
-                  const isCurrent = idx === activeIndex;
-                  const label = s.cliente
-                    ? s.cliente.split("·")[0].trim()
-                    : s.didascalia.split("·")[0].trim();
-
-                  return (
-                    <button
-                      key={s.didascalia}
-                      type="button"
-                      role="tab"
-                      aria-selected={isCurrent}
-                      aria-label={`Vai al progetto ${idx + 1}: ${s.didascalia}`}
-                      className={`alb-dock-pill ${isCurrent ? "alb-dock-pill--active" : ""}`}
-                      onClick={() => goToCard(idx)}
-                    >
-                      <span className="alb-dock-pill-num">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      <span className="alb-dock-pill-title">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Tasto Successivo */}
-            <button
-              type="button"
-              className="alb-dock-nav-btn alb-dock-nav-btn--next"
-              onClick={handleNext}
-              disabled={activeIndex === total - 1}
-              aria-label="Scheda successiva"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="9 18 15 12 9 6" />
-              </svg>
-            </button>
-          </nav>
-
-          {/* Hint per utente su interazione */}
-          <div className="alb-pin-hint" aria-hidden="true">
-            <span>Usa le frecce o trascina per sfogliare i progetti</span>
-          </div>
-        </footer>
       </div>
     </section>
   );
