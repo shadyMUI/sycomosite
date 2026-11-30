@@ -6,7 +6,6 @@ import type { Scatto } from "./Album";
 type Props = {
   titolo: [string, string];
   scatti: Scatto[];
-  onSelectCard?: (project: Scatto) => void;
 };
 
 type CardMetric = {
@@ -34,7 +33,7 @@ function getServerReducedMotionSnapshot() {
   return false;
 }
 
-export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Props) {
+export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
   const trackRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -69,6 +68,28 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
     return () => window.removeEventListener("scroll", checkPast);
   }, []);
 
+  /* Le frecce sopra la scheda non devono restare appese quando l'album esce
+     di scena: il transition: all dei CTA della hero le terrebbe in dissolvenza
+     per un pezzo di secondo, quindi qui si tocca direttamente il riquadro e
+     il CSS le spegne con display: none, che non ha transizione. Appena il
+     viewport torna a toccare l'album — anche di un pixel — ricompaiono. */
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (voci) => {
+        const voce = voci[0];
+        if (!voce) return;
+        track.classList.toggle("alb-pin-track--fuori", !voce.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, []);
+
   const total = scatti.length;
 
   // Cache metrica per evitare forzature sincrone di layout (layout thrashing) nel ciclo RAF
@@ -93,7 +114,6 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
   });
 
   // Tracciamento distanza di trascinamento per evitare click spuri durante lo swipe
-  const dragDistRef = useRef(0);
 
   // Gesto di trascinamento / swipe touch diretto
   const dragRef = useRef<{
@@ -395,7 +415,6 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
     if ((e.target as HTMLElement).closest("button, a, input")) return;
     if (e.button !== 0 && e.pointerType === "mouse") return;
 
-    dragDistRef.current = 0;
     dragRef.current = {
       isDown: true,
       startX: e.clientX,
@@ -413,10 +432,6 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
 
     const dx = e.clientX - drag.startX;
     const dy = e.clientY - drag.startY;
-    dragDistRef.current = Math.max(
-      dragDistRef.current,
-      Math.sqrt(dx * dx + dy * dy)
-    );
 
     // Se non ancora agganciato come orizzontale, valuta l'intenzione del gesto
     if (!drag.isDraggingHorizontal) {
@@ -517,11 +532,8 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
     </svg>
   );
 
-  // Determina etichetta del contesto (Digital vs Hardware)
+  // Il contesto (digitale o hardware) decide quale anteprima disegnare nella scheda
   const isDigital = titolo[0].toLowerCase().includes("progett");
-  const eyebrowLabel = isDigital
-    ? "ARCHIVIO DIGITALE · SYCOMO STUDIO"
-    : "OFFICINA HARDWARE · SYCOMO LAB";
 
   return (
     <section
@@ -538,12 +550,6 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
         {/* Top Header Bar con tipografia monumentale Sycomo */}
         <header className="alb-pin-header">
           <div className="alb-pin-header-left">
-            {!isDigital && (
-              <div className="alb-pin-eyebrow">
-                <span className="alb-pin-eyebrow-dot" aria-hidden="true" />
-                <span>{eyebrowLabel}</span>
-              </div>
-            )}
             <h2 className="alb-pin-title" id="alb-t">
               {titolo[0]}
               <br />
@@ -587,22 +593,8 @@ export default function HorizontalPinAlbum({ titolo, scatti, onSelectCard }: Pro
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
-                  role="button"
-                  tabIndex={0}
                   data-desktop-card="true"
-                  aria-label={`Dettagli del progetto: ${s.didascalia}`}
                   className={`alb-card ${isActive ? "alb-card--active" : ""}`}
-                  style={{ cursor: "pointer" }}
-                  onClick={() => {
-                    if (dragDistRef.current > 10) return;
-                    onSelectCard?.(s);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      onSelectCard?.(s);
-                    }
-                  }}
                   onMouseMove={(e) => handleCardMouseMove(e, idx)}
                   onMouseLeave={() => handleCardMouseLeave(idx)}
                 >

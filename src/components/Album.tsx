@@ -1,9 +1,5 @@
-"use client";
-
-import { useState } from "react";
 import HorizontalPinAlbum from "./HorizontalPinAlbum";
 import MobileVerticalAlbum from "./MobileVerticalAlbum";
-import ProjectDetailModal from "./ProjectDetailModal";
 
 export type Scatto = {
   src: string | null;
@@ -195,29 +191,13 @@ export default function Album({
   titolo = ["Qualche macchina", "che abbiamo montato"],
   scatti = SCATTI_HARDWARE,
 }: Props) {
-  const [selectedProject, setSelectedProject] = useState<Scatto | null>(null);
-
   return (
     <>
       {/* Vista Desktop (>= 860px): giostra orizzontale a pieno schermo ancorata */}
-      <HorizontalPinAlbum
-        titolo={titolo}
-        scatti={scatti}
-        onSelectCard={(p) => setSelectedProject(p)}
-      />
+      <HorizontalPinAlbum titolo={titolo} scatti={scatti} />
 
       {/* Vista Mobile (< 860px): lista verticale di schede a flusso naturale */}
-      <MobileVerticalAlbum
-        titolo={titolo}
-        scatti={scatti}
-        onSelectProject={(p) => setSelectedProject(p)}
-      />
-
-      {/* Modale / Foglio inferiore di dettaglio accessibile (Liquid-Glass) */}
-      <ProjectDetailModal
-        project={selectedProject}
-        onClose={() => setSelectedProject(null)}
-      />
+      <MobileVerticalAlbum titolo={titolo} scatti={scatti} />
 
       <noscript>
         <div className="sr-only">

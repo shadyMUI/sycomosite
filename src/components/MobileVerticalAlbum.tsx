@@ -5,18 +5,10 @@ import type { Scatto } from "./Album";
 type Props = {
   titolo: [string, string];
   scatti: Scatto[];
-  onSelectProject: (project: Scatto) => void;
 };
 
-export default function MobileVerticalAlbum({
-  titolo,
-  scatti,
-  onSelectProject,
-}: Props) {
+export default function MobileVerticalAlbum({ titolo, scatti }: Props) {
   const isDigital = titolo[0].toLowerCase().includes("progett");
-  const eyebrowLabel = isDigital
-    ? "ARCHIVIO DIGITALE · SYCOMO STUDIO"
-    : "OFFICINA HARDWARE · SYCOMO LAB";
 
   return (
     <section
@@ -27,12 +19,6 @@ export default function MobileVerticalAlbum({
     >
       {/* Testata della sezione per viewport mobile */}
       <header className="alb-m-header">
-        {!isDigital && (
-          <div className="alb-m-eyebrow">
-            <span className="alb-m-eyebrow-dot" aria-hidden="true" />
-            <span>{eyebrowLabel}</span>
-          </div>
-        )}
         <h2 className="alb-m-title">
           {titolo[0]}
           <br />
@@ -58,18 +44,8 @@ export default function MobileVerticalAlbum({
           return (
             <article
               key={s.didascalia}
-              role="button"
-              tabIndex={0}
               className="alb-mobile-card mobile-card alb-card"
               data-mobile-card="true"
-              onClick={() => onSelectProject(s)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelectProject(s);
-                }
-              }}
-              aria-label={`Dettagli del progetto: ${s.didascalia}`}
             >
               {/* Colonna Sinistra (~105-115px): Anteprima visuale / Mockup Liquid-Glass */}
               <div
@@ -152,9 +128,6 @@ export default function MobileVerticalAlbum({
                   {primaryMetric && (
                     <span className="alb-m-card-metric">{primaryMetric}</span>
                   )}
-                  <span className="alb-m-card-affordance">
-                    Dettagli <span aria-hidden="true">→</span>
-                  </span>
                 </div>
               </div>
             </article>
