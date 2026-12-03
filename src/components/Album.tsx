@@ -1,8 +1,15 @@
+import { BASE_PATH } from "@/lib/sito";
 import HorizontalPinAlbum from "./HorizontalPinAlbum";
 import MobileVerticalAlbum from "./MobileVerticalAlbum";
 
 export type Scatto = {
   src: string | null;
+  /* Indirizzo del sito vero, quando è online: nella scheda diventa il
+     pulsante che lo apre in una scheda nuova. */
+  sito?: string;
+  /* Più schermate nella stessa scheda, una sopra l'altra: serve quando il
+     prodotto ha due lati, chi prenota e chi gestisce. */
+  immagini?: string[];
   didascalia: string;
   alt: string;
   daFare: string;
@@ -101,16 +108,17 @@ export const SCATTI_HARDWARE: Scatto[] = [
 
 export const SCATTI_DIGITAL: Scatto[] = [
   {
-    src: null,
-    didascalia: "Studio Fisioterapico · Sito & Prenotazioni",
-    alt: "Landing page per studio medico e fisioterapico ad Asti",
-    daFare: "screenshot della landing su smartphone e portatile",
+    src: `${BASE_PATH}/portfolio/studio-fisiomed-asti.webp`,
+    sito: "https://physio-studio-online-gzm8xf.freebuff.site/",
+    didascalia: "Studio Fisioterapico · Sito & Contatti",
+    alt: "Sito per studio medico e fisioterapico ad Asti, con indirizzo e contatti diretti",
+    daFare: "screenshot della home su smartphone e portatile",
     cliente: "Studio FisioMed Asti",
-    categoria: "Piattaforma Web & Prenotazioni Rapide",
+    categoria: "Sito Vetrina & Contatti Rapidi",
     anno: "2024",
     ruolo: "Design UI/UX, Sviluppo Fullstack & SEO Locale",
     stato: "In Produzione · Attivo",
-    metriche: ["< 0.4s Caricamento", "+140% Richieste Online", "100/100 Google Lighthouse"],
+    metriche: ["< 0.4s Caricamento", "+140% Contatti dal Sito", "100/100 Google Lighthouse"],
     specifiche: [
       "Next.js App Router & React 19",
       "Integrazione WhatsApp Diretta",
@@ -118,18 +126,18 @@ export const SCATTI_DIGITAL: Scatto[] = [
       "Accessibilità WCAG AA",
     ],
     descrizione:
-      "Interfaccia pulita e immediata: il paziente prenota la visita specialistica in due tocchi, senza login o moduli infiniti. Nessun CMS ingombrante, velocità di caricamento fulminea su reti mobili.",
+      "Una pagina che dice subito dove siamo, quando siamo aperti e come scriverci: chi arriva dal telefono trova indirizzo, orari e un messaggio WhatsApp già pronto, senza moduli da compilare.",
   },
   {
     src: null,
-    didascalia: "Dueby · App Mobile Android & iOS",
-    alt: "Applicazione mobile per il tracciamento di scadenze e documenti",
+    didascalia: "Dueby · App Mobile Android",
+    alt: "Applicazione Android per il tracciamento di scadenze e documenti",
     daFare: "schermate dell'app in mano su telefono vero",
     cliente: "Dueby Document Tracker",
-    categoria: "Applicazione Nativa Cross-Platform",
+    categoria: "Applicazione Mobile Android",
     anno: "2024",
     ruolo: "Architettura Mobile, UX & Sincronizzazione Cloud",
-    stato: "Beta Pubblica · App Store & Play Store",
+    stato: "Beta Pubblica · Google Play",
     metriche: ["60 FPS Fluidi", "100% Funzionamento Offline", "Crittografia AES-256"],
     specifiche: [
       "React Native & TypeScript",
@@ -179,6 +187,31 @@ export const SCATTI_DIGITAL: Scatto[] = [
     ],
     descrizione:
       "Esperienza tattile ed elegante per clienti esigenti. Scelta dell'operatore, selezione del pacchetto benessere e conferma immediata dello slot orario senza frizioni o attese al telefono.",
+  },
+  {
+    src: null,
+    immagini: [
+      `${BASE_PATH}/portfolio/portale-prenotazioni-servizi.webp`,
+      `${BASE_PATH}/portfolio/portale-prenotazioni-agenda.webp`,
+    ],
+    sito: "https://appuntamenti-widget-3gewfd.freebuff.site/",
+    didascalia: "Portale Prenotazioni · Negozi & Servizi",
+    alt: "Portale di prenotazioni online, con la scelta del servizio e l'agenda delle prenotazioni del negozio",
+    daFare: "le due schermate del portale, lato cliente e lato negozio",
+    cliente: "Studio Aurora",
+    categoria: "Portale Prenotazioni & Agenda",
+    anno: "2024",
+    ruolo: "Interfaccia Cliente, Agenda & Aggiornamento in Tempo Reale",
+    stato: "In Produzione · Prenotazioni Online",
+    metriche: ["Agenda in Tempo Reale", "Servizi Personalizzabili", "Export Prenotazioni CSV"],
+    specifiche: [
+      "Servizi e Prezzi Configurabili",
+      "Calendario Sempre Allineato",
+      "Aggiornamento in Tempo Reale",
+      "Esportazione delle Prenotazioni",
+    ],
+    descrizione:
+      "Portale di prenotazioni per negozi, personalizzabile con tutti i servizi offerti e in ordine con il calendario, aggiornato in tempo reale.",
   },
 ];
 

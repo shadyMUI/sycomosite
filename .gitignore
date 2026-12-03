@@ -1,6 +1,8 @@
 /node_modules
 /.next
 /.next-pages
+/out
+/freebuff-sites-build
 /tsconfig.tsbuildinfo
 /.agents/
 /unsloth-tmp/

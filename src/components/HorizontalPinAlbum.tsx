@@ -33,13 +33,72 @@ function getServerReducedMotionSnapshot() {
   return false;
 }
 
+/* Le schermate della scheda si guardano una alla volta, grandi, e sotto ci
+   sono le due freccette: indietro e avanti, senza scavalcare i capi. */
+function ScattiScheda({ immagini, alt }: { immagini: string[]; alt: string }) {
+  const [indice, setIndice] = useState(0);
+  const totale = immagini.length;
+  // Ai due capi ci si ferma: la freccia verso l'esterno si spegne.
+  const scorri = (passo: number) =>
+    setIndice((i) => Math.min(totale - 1, Math.max(0, i + passo)));
+
+  return (
+    <div className="alb-card-shots">
+      {/* Tutte le schermate stanno già nel DOM: il cambio è immediato, senza
+          aspettare che l'immagine successiva si scarichi. */}
+      {immagini.map((immagine, i) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          key={immagine}
+          className={`alb-card-shot${i === indice ? " is-active" : ""}`}
+          src={immagine}
+          alt={i === indice ? alt : ""}
+          draggable={false}
+        />
+      ))}
+
+      {totale > 1 && (
+        <div className="alb-shots-nav">
+          <button
+            type="button"
+            className="alb-shots-arrow alb-shots-arrow--prev"
+            onClick={() => scorri(-1)}
+            onPointerDown={(e) => e.stopPropagation()}
+            disabled={indice === 0}
+            aria-label="Schermata precedente"
+          >
+            {frecciaScatti()}
+          </button>
+          <button
+            type="button"
+            className="alb-shots-arrow"
+            onClick={() => scorri(1)}
+            onPointerDown={(e) => e.stopPropagation()}
+            disabled={indice === totale - 1}
+            aria-label="Schermata successiva"
+          >
+            {frecciaScatti()}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function frecciaScatti() {
+  return (
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z" />
+    </svg>
+  );
+}
+
 export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
   const trackRef = useRef<HTMLElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
 
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
-  const watermarkRefs = useRef<(HTMLElement | null)[]>([]);
   const mediaRefs = useRef<(HTMLElement | null)[]>([]);
 
   const [activeIndex, setActiveIndex] = useState(0);
@@ -215,10 +274,6 @@ export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
         const normalizedDist = vCenter > 0 ? (cardCenter - vCenter) / vCenter : 0;
         const clampedDist = Math.max(-1.4, Math.min(1.4, normalizedDist));
 
-        const wm = watermarkRefs.current[i];
-        if (wm && !prefersReducedMotion) {
-          wm.style.transform = `translate3d(${clampedDist * -32}px, 0, 0)`;
-        }
         const media = mediaRefs.current[i];
         if (media && !prefersReducedMotion) {
           media.style.transform = `translate3d(${clampedDist * 18}px, 0, 0)`;
@@ -575,12 +630,14 @@ export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
               // Generazione dinamica e contestuale dei metadati di preview
               const digitalCta =
                 idx === 0
-                  ? "Prenota Visita"
+                  ? "Scrivici"
                   : idx === 1
                   ? "Scarica App"
                   : idx === 2
                   ? "Consulta Menù"
-                  : "Prenota Trattamento";
+                  : idx === 3
+                  ? "Prenota Trattamento"
+                  : "Richiedi Demo";
 
               const hwGaugeVal = s.metriche?.[0]?.split(" ")[0] || "64°C";
               const hwGaugeLbl = s.metriche?.[0]
@@ -601,37 +658,23 @@ export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
                   {/* Sheen speculare reattivo al cursore via CSS variables */}
                   <div className="alb-card-sheen" aria-hidden="true" />
 
-                  {/* Monumental Watermark Numeral con parallasse */}
-                  <div
-                    ref={(el) => {
-                      watermarkRefs.current[idx] = el;
-                    }}
-                    className="alb-card-watermark"
-                    aria-hidden="true"
-                  >
-                    {String(idx + 1).padStart(2, "0")}
-                  </div>
-
-                  {/* Header interno della card */}
-                  <div className="alb-card-head">
-                    <div className="alb-card-badges">
-                      {!isDigital && (
+                  {/* In testa alla scheda non c'è nessuna etichetta: il nome
+                      del cliente sta nella scheda, non sopra. Restano le
+                      etichette dell'hardware, che dicono cosa è la macchina. */}
+                  {!isDigital && (
+                    <div className="alb-card-head">
+                      <div className="alb-card-badges">
                         <span className="alb-card-cat-badge">
                           <span className="alb-card-live-dot" />
                           {s.categoria || "CUSTOM RIG"}
                         </span>
-                      )}
-                      <span className="alb-card-client-badge">
-                        {s.cliente || "SYCOMO LAB"}
-                      </span>
-                    </div>
+                      </div>
 
-                    {!isDigital && (
                       <div className="alb-card-status-badge">
                         <span>{s.stato || "ONLINE DAL VIVO"}</span>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  )}
 
                   {/* Corpo principale della card: Layout editoriale e mockup visivo */}
                   <div className="alb-card-body">
@@ -642,6 +685,26 @@ export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
                       <p className="alb-card-desc">
                         {s.descrizione || s.alt}
                       </p>
+
+                      {/* Il sito è online: un pulsante vero lo apre, stesso
+                          bottone della hero ma in scala da scheda. */}
+                      {isDigital && s.sito && (
+                        <a
+                          className="hero-action alb-card-cta"
+                          href={s.sito}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <span className="hero-action__arrow hero-action__arrow--enter">
+                            {frecciaAlbum()}
+                          </span>
+                          <span className="hero-action__text">Visita il sito</span>
+                          <span className="hero-action__circle" aria-hidden="true" />
+                          <span className="hero-action__arrow hero-action__arrow--exit">
+                            {frecciaAlbum()}
+                          </span>
+                        </a>
+                      )}
 
                       {!isDigital && s.ruolo && (
                         <div className="alb-card-role">
@@ -683,6 +746,14 @@ export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
                         className="alb-card-media-inner"
                       >
                         {isDigital ? (
+                          s.immagini?.length ? (
+                            /* Le schermate si sfogliano una alla volta */
+                            <ScattiScheda immagini={s.immagini} alt={s.alt} />
+                          ) : s.src ? (
+                            /* Il sito vero al posto del finto browser */
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img className="alb-card-shot" src={s.src} alt={s.alt} />
+                          ) : (
                           /* Digital Browser / App Mockup */
                           <div className="alb-preview-device alb-preview-device--digital">
                             <div className="alb-preview-browser-bar">
@@ -730,6 +801,7 @@ export default function HorizontalPinAlbum({ titolo, scatti }: Props) {
 
                             </div>
                           </div>
+                          )
                         ) : (
                           /* Hardware Blueprint / Workstation Chassis */
                           <div className="alb-preview-device alb-preview-device--hardware">
